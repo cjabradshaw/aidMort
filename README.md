@@ -4,6 +4,19 @@
 This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and
 childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](scripts/for_aid_hlth.R).
 
+<br>
+Prof <a href="https://globalecologyflinders.com/people/#DIRECTOR">Corey J. A. Bradshaw</a> <br>
+<a href="http://globalecologyflinders.com" target="_blank">Global Ecology</a> | <em><a href="https://globalecologyflinders.com/partuyarta-ngadluku-wardli-kuu/" target="_blank">Partuyarta Ngadluku Wardli Kuu</a></em>, <a href="http://flinders.edu.au" target="_blank">Flinders University</a>, Adelaide, Australia <br>
+December 2026<br>
+<a href=mailto:corey.bradshaw@flinders.edu.au>e-mail</a> <br>
+<br>
+Dr <a href="https://www.researchgate.net/profile/Melinda-Judge">Melinda Judge</a> <br>
+<a href="https://www.uwa.edu.au/">University of Western Australia</a> / <a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a> <br>
+<br>
+<a href="mailto:Julia.Walker@thekids.org.au">Julia Walker</a><br>
+<a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a>
+<br>
+
 ## Data
 
 The script expects the following files in `dat/`:
