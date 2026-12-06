@@ -1,9 +1,9 @@
 # Foreign aid and child health analysis
 <img align="right" src="www/stomachache.jpg" alt="" width="70" style="margin-top: 20px">
 <img align="right" src="www/infmort.png" alt="" width="100" style="margin-top: 20px">
-This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and
-childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](scripts/for_aid_hlth.R).
+This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](scripts/for_aid_hlth.R).
 
+<br>
 <br>
 Prof <a href="https://globalecologyflinders.com/people/#DIRECTOR">Corey J. A. Bradshaw</a> <br>
 <a href="http://globalecologyflinders.com" target="_blank">Global Ecology</a> | <em><a href="https://globalecologyflinders.com/partuyarta-ngadluku-wardli-kuu/" target="_blank">Partuyarta Ngadluku Wardli Kuu</a></em>, <a href="http://flinders.edu.au" target="_blank">Flinders University</a>, Adelaide, Australia <br>
