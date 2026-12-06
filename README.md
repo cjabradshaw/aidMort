@@ -8,8 +8,8 @@ childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](s
 
 The script expects the following files in `dat/`:
 
-- `aiddat.csv`: annual country-level aid, health, mortality, diarrhoea, and service indicators, keyed by `ISO3` and `year`.
-- `pop.csv`: annual country population values, keyed by `ISO3` and `year`.
+- `aiddat.csv`: annual country-level aid, health, mortality, diarrhoea, and service indicators, keyed by `ISO3` and `year`
+- `pop.csv`: annual country population values, keyed by `ISO3` and `year` (from United Nations Population Division, <a href="https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=Most%20used">World Population Prospects 2024</a>)
 
 ## Analysis
 
