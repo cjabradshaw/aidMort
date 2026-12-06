@@ -18,7 +18,7 @@ Dr <a href="https://www.researchgate.net/profile/Melinda-Judge">Melinda Judge</a
 
 ## Data
 
-The script expects the following files in `dat/`:
+script expects following files in `dat/`:
 
 - `aiddat.csv`: annual country-level aid, health, mortality, diarrhoea, and service indicators, keyed by `ISO3` and `year`
 - `pop.csv`: annual country population values, keyed by `ISO3` and `year` (from United Nations Population Division, <a href="https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=Most%20used">World Population Prospects 2024</a>)
@@ -34,7 +34,7 @@ script:
 3. calculates country-level annual averages for exploratory comparisons
 4. examines correlations and plots for mortality, diarrhoea, foreign aid, and potential explanatory variables
 
-Diarrhoea totals merged with population and converted to per-capita measures before fitting diarrhoea summaries and models
+diarrhoea totals merged with population and converted to per-capita measures before fitting diarrhoea summaries and models
 
 ### 2. annual-average boosted regression trees
 
