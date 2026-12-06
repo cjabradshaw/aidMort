@@ -2,8 +2,8 @@
 
 This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and
 childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](scripts/for_aid_hlth.R).
-<img align="right" src="www/stomachache.jpg" alt="" width="200" style="margin-top: 20px">
-<img align="right" src="www/infmort.png" alt="" width="200" style="margin-top: 20px">
+<img align="right" src="www/stomachache.jpg" alt="" width="100" style="margin-top: 20px">
+<img align="right" src="www/infmort.png" alt="" width="70" style="margin-top: 20px">
 
 ## Data
 
