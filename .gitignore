@@ -1,9 +1,10 @@
-# Local source data; do not synchronise these files to GitHub.
+# local source data; do not synchronise
 dat/aiddat.xlsx
 dat/pop.xlsx
 dat/aiddat.csv
+dat/Rplots.pdf
 
-# Local/editor artefacts.
+# local/editor artefacts
 .DS_Store
 ~$*.xlsx
 dat/~$*.xlsx
