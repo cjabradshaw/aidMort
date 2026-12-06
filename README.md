@@ -2,6 +2,8 @@
 
 This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and
 childhood diarrhoea. The primary analysis script is [`scripts/for_aid_hlth.R`](scripts/for_aid_hlth.R).
+<img align="right" src="www/stomachache.jpg" alt="" width="200" style="margin-top: 20px">
+<img align="right" src="www/infmort.png" alt="" width="200" style="margin-top: 20px">
 
 ## Data
 
@@ -101,7 +103,11 @@ from repository root:
 Rscript scripts/for_aid_hlth.R
 ```
 
-required R packages include `boot`, `dismo`, `dplyr`, `gbm`, `ggplot2`, `ggpubr`, `ggrepel`, `mgcv`, `mice`, and `purrr`.
+required R packages include `boot`, `dismo`, `dplyr`, `gbm`, `ggplot2`, `ggpubr`, `ggrepel`, `mgcv`, `mice`, and `purrr`
 
 script prints model summaries, selected lags, variable rankings, and renders plots
+
+<br>
+<br>
+<p><a href="https://www.flinders.edu.au"><img align="bottom-left" src="www/Flinders_University_Logo_Stacked_RGB_Master.jpg" alt="Flinders University" width="150" style="margin-top: 20px"></a> &nbsp; <a href="https://globalecologyflinders.com"><img align="bottom-left" src="www/GEL Logo Kaurna New Transp.png" alt="Global Ecology Lab" width="85" style="margin-top: 20px"></a> &nbsp; &nbsp; <a href="https://www.uwa.edu.au/"><img align="bottom-left" src="www/UWA.png" alt="UWA" width="100" style="margin-top: 20px"></a> &nbsp; &nbsp; <a href="http://futurechildhealth.org"><img align="bottom-left" src="www/FCHlogoFinaltransp.png" alt="Future Child Health" width="180" style="margin-top: 20px"></a></p>
 
