@@ -1,0 +1,9 @@
+# Local source data; do not synchronise these files to GitHub.
+dat/aiddat.xlsx
+dat/pop.xlsx
+dat/aiddat.csv
+
+# Local/editor artefacts.
+.DS_Store
+~$*.xlsx
+dat/~$*.xlsx
