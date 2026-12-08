@@ -5,7 +5,10 @@ dat/aiddat.csv
 dat/Rplots.pdf
 
 # figures/plots
-/figs/
+figs/~$*.png
+figs/~$*.jpg
+figs/~$*.tiff
+figs/~$*.tif
 
 # local/editor artefacts
 .DS_Store
