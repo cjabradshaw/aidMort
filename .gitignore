@@ -4,6 +4,12 @@ dat/pop.xlsx
 dat/aiddat.csv
 dat/Rplots.pdf
 
+# figures/plots
+figs/~$*.png
+figs/~$*.jpg
+figs/~$*.tiff
+figs/~$*.tif
+
 # local/editor artefacts
 .DS_Store
 ~$*.xlsx
