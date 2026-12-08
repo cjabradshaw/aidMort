@@ -15,7 +15,7 @@ library(ggrepel)
 library(mgcv)
 library(mice)
 library(purrr)
-
+library(stats)
 
 ## import raw data
 ## column key
@@ -1185,6 +1185,65 @@ select_best_lag_model <- function(fit_set) {
 
 best_child_mortality_gam <- select_best_lag_model(child_mortality_lag_gams)
 best_child_diarrhoea_gam <- select_best_lag_model(child_diarrhoea_lag_gams)
+
+# estimate VIFs for transformed lagged predictor design matrix
+# these are linear-design diagnostics; concurvity below is corresponding diagnostic
+# for fitted nonlinear smooth terms
+estimate_gam_vif <- function(selected_gam, response_label) {
+  predictors <- paste0(
+    unname(lag_predictor_transforms),
+    "_lag",
+    selected_gam$lag
+  )
+  model_data <- lag_analysis_data[
+    complete.cases(lag_analysis_data[, predictors, drop = FALSE]),
+    predictors,
+    drop = FALSE
+  ]
+
+  vif <- vapply(seq_along(predictors), function(i) {
+    other_predictors <- predictors[-i]
+    if (length(other_predictors) == 0L) {
+      return(1)
+    }
+
+    auxiliary_fit <- stats::lm(
+      model_data[[predictors[i]]] ~ .,
+      data = model_data[, other_predictors, drop = FALSE]
+    )
+    r_squared <- summary(auxiliary_fit)$r.squared
+    if (!is.finite(r_squared) || r_squared >= 1) Inf else 1 / (1 - r_squared)
+  }, numeric(1))
+
+  data.frame(
+    response = response_label,
+    lag = selected_gam$lag,
+    predictor = predictors,
+    VIF = vif,
+    row.names = NULL
+  )
+}
+
+gam_parameter_vif <- dplyr::bind_rows(
+  estimate_gam_vif(best_child_mortality_gam, "log_child_mort"),
+  estimate_gam_vif(best_child_diarrhoea_gam, "log_diar_prev_5")
+)
+cat("\nGAM predictor VIFs for the selected lags:\n")
+print(gam_parameter_vif)
+
+gam_smooth_concurvity <- list(
+  log_child_mort = mgcv::concurvity(
+    best_child_mortality_gam$model,
+    full = TRUE
+  ),
+  log_diar_prev_5 = mgcv::concurvity(
+    best_child_diarrhoea_gam$model,
+    full = TRUE
+  )
+)
+cat("\nGAM smooth-term concurvity for the selected models:\n")
+print(gam_smooth_concurvity)
+
 selected_lag_gam_results <- dplyr::bind_rows(
   best_child_mortality_gam$result,
   best_child_diarrhoea_gam$result
@@ -1455,4 +1514,137 @@ ggplot(gam_partials, aes(x = x, y = fit)) +
     )
   )
 
+
+########################################################################
+## sensitivity GAMs: increment foreign-aid lag only
+## all other predictors remain at lag 0 relative to the response
+########################################################################
+
+fit_aid_lag_gams <- function(
+    data,
+    response,
+    aid_lags = 0:lag_max,
+    k = 6L
+) {
+  models <- vector("list", length(aid_lags))
+  names(models) <- paste0("aid_lag_", aid_lags)
+  results <- vector("list", length(aid_lags))
+
+  for (i in seq_along(aid_lags)) {
+    aid_lag <- aid_lags[i]
+    aid_predictor <- paste0(
+      lag_predictor_transforms[["for_aid"]],
+      "_lag",
+      aid_lag
+    )
+    other_predictors <- paste0(
+      unname(lag_predictor_transforms)[-1],
+      "_lag0"
+    )
+    predictors <- c(aid_predictor, other_predictors)
+    model_data <- data[
+      complete.cases(data[, c(response, predictors), drop = FALSE]),
+      c("ISO3", "year", response, predictors),
+      drop = FALSE
+    ]
+    model_data$country <- factor(model_data$ISO3)
+    model_data$year_c <- as.numeric(scale(model_data$year))
+    model_data <- model_data[order(model_data$country, model_data$year), ]
+
+    formula <- as.formula(paste(
+      response,
+      "~",
+      paste(
+        c(
+          paste0("s(", predictors, ", k = ", k, ")"),
+          paste0("s(year_c, k = ", k, ")"),
+          "s(country, bs = 're')"
+        ),
+        collapse = " + "
+      )
+    ))
+    initial_fit <- mgcv::bam(
+      formula,
+      data = model_data,
+      method = "fREML",
+      discrete = TRUE
+    )
+    rho <- estimate_panel_rho(model_data, residuals(initial_fit))
+    final_fit <- mgcv::bam(
+      formula,
+      data = model_data,
+      method = "fREML",
+      discrete = TRUE,
+      rho = rho,
+      AR.start = !duplicated(model_data$country)
+    )
+
+    models[[i]] <- final_fit
+    results[[i]] <- data.frame(
+      response = response,
+      aid_lag = aid_lag,
+      other_predictor_lag = 0L,
+      n = nrow(model_data),
+      rho = rho,
+      AIC = AIC(final_fit),
+      deviance_explained = summary(final_fit)$dev.expl,
+      row.names = NULL
+    )
+  }
+
+  list(models = models, results = dplyr::bind_rows(results))
+}
+
+child_mortality_aid_lag_gams <- fit_aid_lag_gams(
+  lag_analysis_data,
+  response = "log_child_mort"
+)
+child_diarrhoea_aid_lag_gams <- fit_aid_lag_gams(
+  lag_analysis_data,
+  response = "log_diar_prev_5"
+)
+
+aid_lag_gam_results <- dplyr::bind_rows(
+  child_mortality_aid_lag_gams$results,
+  child_diarrhoea_aid_lag_gams$results
+)
+aid_lag_gam_results$delta_AIC <- ave(
+  aid_lag_gam_results$AIC,
+  aid_lag_gam_results$response,
+  FUN = function(x) x - min(x)
+)
+
+best_child_mortality_aid_lag <- child_mortality_aid_lag_gams$results[
+  which.min(child_mortality_aid_lag_gams$results$AIC),
+  ,
+  drop = FALSE
+]
+best_child_diarrhoea_aid_lag <- child_diarrhoea_aid_lag_gams$results[
+  which.min(child_diarrhoea_aid_lag_gams$results$AIC),
+  ,
+  drop = FALSE
+]
+
+selected_aid_lag_gam_results <- dplyr::bind_rows(
+  best_child_mortality_aid_lag,
+  best_child_diarrhoea_aid_lag
+)
+cat("\nbest foreign-aid-only lag by response:\n")
+print(selected_aid_lag_gam_results)
+
+ggplot(
+  aid_lag_gam_results,
+  aes(x = aid_lag, y = delta_AIC, colour = response)
+) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = 0:lag_max) +
+  theme_bw() +
+  labs(
+    x = "foreign-aid lag (years)",
+    y = "ΔAIC",
+    colour = "response",
+    title = "GAM comparison with foreign-aid lag only",
+    subtitle = "health expenditure, drinking water, sanitation fixed at lag = 0"
+  )
 
