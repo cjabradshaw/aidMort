@@ -1007,6 +1007,40 @@ aiddat_pop_imputed_use <- aiddat_pop_imputed_mean[, c("ISO3", "year", 'child_mor
 head(aiddat_pop_imputed_use)
 
 
+## consider subset of countries with more data in high-missingness variables
+## to increase potential predictor information for imputation of other variables,
+## BRTs, and GAMS
+
+pc_missing[sub_miss,]
+
+var_missingXcntry <- aiddat_pop %>%
+  group_by(ISO3) %>%
+  summarise(
+    n = n(),
+    pc_physp1000_miss = sum(ifelse(is.na(physp1000)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_hospbedsp1000_miss = sum(ifelse(is.na(hospbedsp1000)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_cpi_miss = sum(ifelse(is.na(cpi)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_extr_pov_miss = sum(ifelse(is.na(extr_pov)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_handwash_miss = sum(ifelse(is.na(handwash)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_stunt_miss = sum(ifelse(is.na(stunt)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_waste_miss = sum(ifelse(is.na(waste)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_ARI_treat_miss = sum(ifelse(is.na(ARI_treat)==TRUE, 1, 0), na.rm=T) / n * 100,
+    pc_wom_2educ_miss = sum(ifelse(is.na(wom_2educ)==TRUE, 1, 0), na.rm=T) / n * 100
+   )
+head(var_missingXcntry)
+
+## remove countries with > 50% missingness in any of the high-missingness variables
+miss_thresh <- 80
+
+rows_gt_thresh <- var_missingXcntry %>%
+  filter(if_any(c("pc_physp1000_miss", "pc_cpi_miss",
+                  "pc_extr_pov_miss", "pc_wom_2educ_miss"), ~ . > miss_thresh))
+rows_gt_thresh$ISO3
+
+aiddat_pop_lowmiss <- rows_gt_thresh %>%
+  filter(!ISO3 %in% rows_gt_thresh$ISO3)
+aiddat_pop_lowmiss
+
 ########################################################################
 ## lagged full-series analyses
 ## primary approach: non-linear distributed-lag generalised linear
