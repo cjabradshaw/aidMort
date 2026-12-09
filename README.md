@@ -1,6 +1,21 @@
 # Foreign aid and child health analysis
+<img align="right" src="www/stomachache.jpg" alt="" width="70" style="margin-top: 20px">
+<img align="right" src="www/infmort.png" alt="" width="100" style="margin-top: 20px">
 
 This repository contains R code to analyse associations between foreign aid, child mortality, childhood diarrhoea, child stunting, and country-level health and development indicators.
+<br>
+<br>
+Prof <a href="https://globalecologyflinders.com/people/#DIRECTOR">Corey J. A. Bradshaw</a> <br>
+<a href="http://globalecologyflinders.com" target="_blank">Global Ecology</a> | <em><a href="https://globalecologyflinders.com/partuyarta-ngadluku-wardli-kuu/" target="_blank">Partuyarta Ngadluku Wardli Kuu</a></em>, <a href="http://flinders.edu.au" target="_blank">Flinders University</a>, Adelaide, Australia <br>
+December 2026<br>
+<a href="mailto:corey.bradshaw@flinders.edu.au">e-mail</a> <br>
+<br>
+Dr <a href="https://www.researchgate.net/profile/Melinda-Judge">Melinda Judge</a> <br>
+<a href="https://www.uwa.edu.au/">University of Western Australia</a> / <a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a> <br>
+<br>
+<a href="mailto:Julia.Walker@thekids.org.au">Julia Walker</a><br>
+<a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a>
+<br>
 
 ## data
 
@@ -126,3 +141,7 @@ Rscript scripts/for_aid_hlth.R
 required R packages: `boot`, `countrycode`, `dismo`, `dplyr`, `gbm`, `ggplot2`, `mgcv`, `mice`, `stats`
 
 prints diagnostics, imputation summaries, selected aid lags, predictor rankings, and renders analysis plots
+
+<br>
+<br>
+<p><a href="https://www.flinders.edu.au"><img align="bottom-left" src="www/Flinders_University_Logo_Stacked_RGB_Master.jpg" alt="Flinders University" width="60" style="margin-top: 20px"></a> &nbsp; <a href="https://globalecologyflinders.com"><img align="bottom-left" src="www/GEL Logo Kaurna New Transp.png" alt="Global Ecology Lab" width="120" style="margin-top: 20px"></a> &nbsp; &nbsp; <a href="https://www.uwa.edu.au/"><img align="bottom-left" src="www/uwa2.png" alt="UWA" width="100" style="margin-top: 20px"></a> &nbsp; &nbsp; &nbsp; <a href="http://futurechildhealth.org"><img align="bottom-left" src="www/FCHlogoFinaltransp.png" alt="Future Child Health" width="180" style="margin-top: 20px"></a></p>
