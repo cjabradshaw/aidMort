@@ -1,124 +1,161 @@
 # Foreign aid and child health analysis
-<img align="right" src="www/stomachache.jpg" alt="" width="70" style="margin-top: 20px">
-<img align="right" src="www/infmort.png" alt="" width="100" style="margin-top: 20px">
-This repository is an R analysis of relationships between foreign aid, health-system and household-service indicators, child mortality, and childhood diarrhoea.
-<br>
-<br>
-Prof <a href="https://globalecologyflinders.com/people/#DIRECTOR">Corey J. A. Bradshaw</a> <br>
-<a href="http://globalecologyflinders.com" target="_blank">Global Ecology</a> | <em><a href="https://globalecologyflinders.com/partuyarta-ngadluku-wardli-kuu/" target="_blank">Partuyarta Ngadluku Wardli Kuu</a></em>, <a href="http://flinders.edu.au" target="_blank">Flinders University</a>, Adelaide, Australia <br>
-December 2026<br>
-<a href=mailto:corey.bradshaw@flinders.edu.au>e-mail</a> <br>
-<br>
-Dr <a href="https://www.researchgate.net/profile/Melinda-Judge">Melinda Judge</a> <br>
-<a href="https://www.uwa.edu.au/">University of Western Australia</a> / <a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a> <br>
-<br>
-<a href="mailto:Julia.Walker@thekids.org.au">Julia Walker</a><br>
-<a href="https://www.thekids.org.au/">The Kids Research Institute Australia</a>
-<br>
+
+This repository contains an R analysis of associations between foreign aid,
+child mortality, childhood diarrhoea, child stunting, and country-level health
+and development indicators.
 
 ## Data
 
-script expects following files in `dat/`:
+The script expects these local files in `dat/`:
 
-- `aiddat.csv`: annual country-level aid, health, mortality, diarrhoea, and service indicators, keyed by `ISO3` and `year`
-- `pop.csv`: annual country population values, keyed by `ISO3` and `year` (from United Nations Population Division, <a href="https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=Most%20used">World Population Prospects 2024</a>)
+- `aiddat.csv`: annual country-level aid, health, mortality, diarrhoea, and
+  household-service data keyed by `ISO3` and `year`.
+- `pop.csv`: annual population data keyed by `ISO3` and `year`, from the
+  [United Nations World Population Prospects](https://population.un.org/wpp/downloads/).
 
-## Analysis
+These files are excluded from version control because they are local source
+data. The analysis also downloads supplementary indicators at runtime:
 
-### 1. import and exploratory summaries
-
-script:
-
-1. loads required R packages and annual data
-2. reports missingness and documents main-column meanings
-3. calculates country-level annual averages for exploratory comparisons
-4. examines correlations and plots for mortality, diarrhoea, foreign aid, and potential explanatory variables
-
-diarrhoea totals merged with population and converted to per-capita measures before fitting diarrhoea summaries and models
-
-### 2. annual-average boosted regression trees
-
-adaptive boosted regression trees (BRTs) fitted for:
-
-- square-root child mortality; and
-- per-capita diarrhoea in children < 5 years old
-
-explanatory variables:
-
-- foreign aid;
-- health expenditure per capita;
-- basic drinking water availability; and
-- improved sanitation availability
-
-Positive monetary variables log<sub>10</sub>-transformed and percentage variables logit-transformed. Adaptive wrapper tunes BRT settings within bounded limits so calibration remains practical for available sample. Partial-dependence curves and variable contributions extracted for comparison.
-
-### 3. multiple imputation
-
-final imputation section uses `mice` on annual country panel:
-
-- preserves country and year structure;
-- uses country, time, population, and eligible within-country lag predictors;
-- applies predictive mean matching;
-- screens out variables with excessive missingness or insufficient observed information; and
-- deliberately excludes mortality and diarrhoea variables from imputation
-
-main objects produced:
-
-| object | description |
+| Variable | Source and indicator |
 | --- | --- |
-| `aiddat_pop_mids` | `mice` multiple-imputation object |
-| `aiddat_pop_imputed_all` | all 5 completed datasets |
-| `aiddat_pop_imputed` | convenience completed dataset |
-| `aiddat_pop_imputed_mean` | mean-imputed point-estimate dataset |
-| `aiddat_pop_imputed_use` | analysis-ready subset used by time-series models |
+| `wgi_rule_of_law` | World Bank Worldwide Governance Indicators, `RL.EST` |
+| `wgi_control_corruption` | World Bank Worldwide Governance Indicators, `CC.EST` |
+| `wdi_physicians_per_1000` | World Bank WDI, `SH.MED.PHYS.ZS` |
+| `jme_stunting` | UNICEF/WHO/World Bank Joint Malnutrition Estimates, `SH.STA.STNT.ME.ZS` |
+| `wdi_gdp_per_capita_usd` | World Bank WDI, `NY.GDP.PCAP.CD` |
+| `wdi_societal_poverty_headcount` | World Bank WDI, `SI.POV.SOPO` |
+| `pip_poverty_headcount_3usd_pct` | World Bank Poverty and Inequality Platform, lined-up US$3/day series with `fill_gaps=true` |
+| `undp_female_male_mys_ratio` | UNDP Human Development Report female-to-male mean-years-of-schooling ratio |
 
-formal multiple-imputation inference should use `aiddat_pop_imputed_all`; mean-imputed dataset intended as a convenience point estimate
+Network access is therefore required for a complete run.
 
-### 4. lagged full-series GAMs
+## Analysis pipeline
 
-time-series analysis uses imputed annual observations rather than country averages; predictors transformed and standardised before constructing lags:
+The pipeline is implemented in `scripts/for_aid_hlth.R`.
 
-- log<sub>10</sub> foreign aid;
-- log<sub>10</sub> health expenditure per capita;
-- logit drinking water availability;
-- logit improved sanitation availability
+### 1. Response selection checks
 
-child mortality log<sub>10</sub>-transformed and per-capita diarrhoea transformed with `log1p`; candidate predictor lags evaluated independently for each response; non-linear effects fitted with `mgcv::bam()`, including:
+At the beginning of the script, country-level Spearman correlation matrices
+are printed separately for:
 
-- 1 smooth for each lagged predictor;
+- child, infant, neonatal, and maternal mortality; and
+- per-capita diarrhoea prevalence in children under 5 years, under 1 year, and
+  under 28 days.
+
+These matrices document the strong within-theme correlations supporting one
+child mortality response and one under-5 diarrhoea response.
+
+### 2. External indicator augmentation
+
+The annual aid/population panel is augmented with the governance, physician,
+stunting, GDP, poverty, and female-education indicators listed above.
+Foreign aid per capita is calculated as `for_aidpc = for_aid / pop`.
+
+The principal response variables are:
+
+- `child_mort`: child mortality;
+- `diar_prev_5`: under-5 diarrhoea prevalence, converted to a per-capita
+  measure as `diar_prev_5_pc`; and
+- `jme_stunting`: modelled child stunting prevalence.
+
+The main predictor set is:
+
+- `for_aidpc`;
+- `pip_poverty_headcount_3usd_pct`;
+- `hlthexppc`;
+- `wdi_physicians_per_1000`;
+- `drinkwat`;
+- `wgi_rule_of_law`; and
+- `undp_female_male_mys_ratio`.
+
+### 3. Temporal multiple imputation
+
+`mice` performs five predictive-mean-matching imputations using country,
+calendar year, and within-country one-year lag/lead information. Responses are
+not imputed. The imputation targets include population, GDP, total and
+per-capita aid, poverty, health expenditure, drinking water, sanitation,
+governance, physician density, and female-to-male education.
+
+Important objects are:
+
+| Object | Description |
+| --- | --- |
+| `aiddat_upd_pop_mids` | `mice` imputation object |
+| `aiddat_upd_pop_imputed_all` | Five completed datasets |
+| `aiddat_upd_pop_imputed` | First completed dataset |
+| `aiddat_upd_pop_imputed_mean` | Row-wise mean-imputed analysis dataset |
+| `aiddat_imp_avg_ann` | Country-level annual-average dataset |
+
+### 4. Adaptive annual-average BRTs
+
+The retained `adaptive.gbm.step()` wrapper adapts bounded calibration settings
+to the available sample while preserving cross-validation diagnostics.
+Deterministic annual-average BRTs are fitted separately for:
+
+- square-root child mortality;
+- log10 under-5 diarrhoea; and
+- logit child stunting.
+
+The predictor transformations are:
+
+- log10: per-capita aid, health expenditure, and physician density;
+- logit: poverty, drinking water, and stunting percentages; and
+- untransformed: rule of law and female-to-male education ratio.
+
+### 5. Distribution-aware resampled BRTs
+
+Separate resampled BRT procedures are run for mortality, diarrhoea, and
+stunting. Each iteration:
+
+1. resamples countries with replacement within Africa, the Americas, Asia,
+   Europe, and Oceania;
+2. simulates country values from their means and SDs using log-normal, beta,
+   normal, or square-root distributions;
+3. fits the adaptive BRT; and
+4. stores cross-validation statistics, relative influence, and partial
+   relationships.
+
+The script prints progress meters, relative-influence plots, partial-
+relationship plots with 95% resampled intervals, and a cross-validation
+summary table.
+
+### 6. Autoregressive GAMs with aid-only lag sensitivity
+
+Updated-panel GAMs use `mgcv::bam()` with:
+
+- nonlinear smooths for all seven main predictors;
 - country random effects;
-- year trend; and
-- estimated within-country AR(1) residual correlation
+- a centred year smooth; and
+- estimated within-country AR(1) residual correlation.
 
-models compared with AIC and 'best' lag printed for each response; partial-effect curves include confidence bands and explicitly labelled as conditional on country effects, year trend, and other predictors
+Only the lag of per-capita foreign aid varies, from 0 to 10 years. All other
+predictors remain at lag 0. The transformed responses are square-root mortality,
+log10 diarrhoea, and logit stunting. Predictor transformations are applied
+before lag construction and standardised for modelling.
 
-### 5. GAM variable rankings and plots
+The script compares models using AIC, prints the best aid lag for each
+response, and produces:
 
-`gam_variable_ranks` reports 2 complementary importance measures:
+- ΔAIC by aid lag;
+- partial-effect panels with 95% confidence ribbons; and
+- predictor rankings based on fitted-effect range and observed-row
+  smooth-effect SD, with relative-contribution error-bar charts.
 
-- range of each plotted fitted smooth; and
-- standard deviation of each smooth contribution over observed rows
+## Running the analysis
 
-final plots include:
-
-- response-specific partial-effect panels;
-- response-specific <em>y</em>-axis ranges;
-- manually controlled predictor and response labels; and
-- `gam_variable_rank_plot` that displays actual effect magnitudes with square-root scaling and smooth-effect SD error bands
-
-## Running analysis
-
-from repository root:
+From the repository root:
 
 ```sh
 Rscript scripts/for_aid_hlth.R
 ```
 
-required R packages include `boot`, `dismo`, `dplyr`, `gbm`, `ggplot2`, `ggpubr`, `ggrepel`, `mgcv`, `mice`, and `purrr`
+Required R packages are `boot`, `countrycode`, `dismo`, `dplyr`, `gbm`,
+`ggplot2`, `mgcv`, `mice`, and `stats`.
 
-script prints model summaries, selected lags, variable rankings, and renders plots
+The script prints diagnostics, imputation summaries, selected aid lags,
+predictor rankings, and renders the analysis plots.
 
-<br>
-<br>
-<p><a href="https://www.flinders.edu.au"><img align="bottom-left" src="www/Flinders_University_Logo_Stacked_RGB_Master.jpg" alt="Flinders University" width="60" style="margin-top: 20px"></a> &nbsp; <a href="https://globalecologyflinders.com"><img align="bottom-left" src="www/GEL Logo Kaurna New Transp.png" alt="Global Ecology Lab" width="120" style="margin-top: 20px"></a> &nbsp; &nbsp; <a href="https://www.uwa.edu.au/"><img align="bottom-left" src="www/uwa2.png" alt="UWA" width="100" style="margin-top: 20px"></a> &nbsp; &nbsp; &nbsp; <a href="http://futurechildhealth.org"><img align="bottom-left" src="www/FCHlogoFinaltransp.png" alt="Future Child Health" width="180" style="margin-top: 20px"></a></p>
+## Licence
 
+This repository is released under the
+[CC BY-NC-ND 4.0 International licence](LICENSE).
