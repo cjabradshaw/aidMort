@@ -940,8 +940,16 @@ pred.drinkwat.sub <- which(colnames(aiddat_imp_avg_ann)=='ldrinkwat_avg_ann')
 pred.rol.sub <- which(colnames(aiddat_imp_avg_ann)=='rol_avg_ann')
 pred.fmeducrat.sub <- which(colnames(aiddat_imp_avg_ann)=='fmeducrat_avg_ann')
 
+## correlation matrix among predictors
+pred.cor.mat <- cor(aiddat_imp_avg_ann[,c(pred.aidpc.sub, pred.lpov.sub, pred.hlthexp.sub, pred.ldocpc.sub,
+                        pred.drinkwat.sub, pred.rol.sub, pred.fmeducrat.sub)], use="pairwise.complete.obs",
+                        method="spearman")
+pred.cor.mat[upper.tri(pred.cor.mat, diag=TRUE)] <- NA
+pred.cor.mat[,1:6]
+
 predictors.sub <- c(pred.aidpc.sub, pred.lpov.sub, pred.hlthexp.sub, pred.ldocpc.sub,
                     pred.drinkwat.sub, pred.rol.sub, pred.fmeducrat.sub)
+
 predictors.sub
 colnames(aiddat_imp_avg_ann[,predictors.sub])
 
@@ -1704,7 +1712,7 @@ resampled_brt_make_plots <- function(result) {
     labs(
       x = NULL,
       y = "relative influence (%)",
-      title = paste("Resampled BRT relative influence:", result$response_label)
+      title = paste("resampled BRT relative influence:", result$response_label)
     ) +
     theme_minimal()
 
@@ -1793,7 +1801,7 @@ print(resampled_brt_cv_table, row.names = FALSE)
 
 
 ################################################################################
-## updated-panel autoregressive GAMs: vary only foreign-aid lag
+## autoregressive GAMs: vary only foreign-aid lag
 ################################################################################
 
 updated_aid_gam_lag_max <- 10L
@@ -2352,7 +2360,4 @@ updated_aid_gam_rank_plot <- ggplot(
     subtitle = "error bars = smooth-effect variability"
   )
 print(updated_aid_gam_rank_plot)
-
-cat("\nupdated-panel autoregressive GAM analysis completed\n")
-## end of script
 
