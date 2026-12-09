@@ -1,4 +1,5 @@
 # Foreign aid and child health analysis
+<a href="https://doi.org/10.5281/zenodo.25011569"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25011569.svg" alt="DOI"></a>
 <img align="right" src="www/stomachache.jpg" alt="" width="70" style="margin-top: 20px">
 <img align="right" src="www/infmort.png" alt="" width="100" style="margin-top: 20px">
 
